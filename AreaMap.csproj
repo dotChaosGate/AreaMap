@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>0.17.1</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="ChaosGate.Framework">
+      <HintPath>$(ChaosGateDir)\framework\ChaosGate.Framework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CheckChaosGateDir" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(ChaosGateDir)\framework\ChaosGate.Framework.dll')">
+    <Error Text="Pass -p:ChaosGateDir=&lt;folder with ChaosGate.exe&gt;" />
+  </Target>
+
+  <Target Name="DeployToChaosGate" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <ItemGroup>
+      <PluginFiles Include="$(OutDir)$(AssemblyName).dll;$(OutDir)plugin.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="$(ChaosGateDir)\data\plugins\$(AssemblyName)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
