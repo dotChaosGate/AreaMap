@@ -31,6 +31,7 @@ public sealed partial class Plugin : IChaosPlugin
     private double _modeChangedAt = double.NegativeInfinity;
     private JitWarm? _warm;
     private volatile string _artStatus = "";
+    private LayoutCheck _layout = null!;
 
     public bool HasSettings => true;
 
@@ -41,6 +42,7 @@ public sealed partial class Plugin : IChaosPlugin
         _link = new StyleLink(context);
         _config.FillMissing();
         _src = new GameSource(context);
+        _layout = new LayoutCheck(context);
         Icons.Canvas = _canvas = new OverlayCanvas();
         _watchdog = new PatchWatchdog(context);
         _miniPatch = new MinimapPatch(context, _watchdog);
@@ -225,6 +227,14 @@ public sealed partial class Plugin : IChaosPlugin
         if (!menuOpen)
             _capturing = false;
         if (!_config.Enabled)
+        {
+            UpdateMinimapHide(HideMode.Off);
+            if (_src.Slot >= 0)
+                _src.Disarm();
+            return;
+        }
+        _layout.Poll();
+        if (!_layout.Ok)
         {
             UpdateMinimapHide(HideMode.Off);
             if (_src.Slot >= 0)

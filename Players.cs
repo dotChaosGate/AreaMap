@@ -9,10 +9,10 @@ public readonly record struct PlayerMark(uint Id, Vector2 World, float Heading, 
 /// <summary>Reads the client's player tables the way its minimap does.</summary>
 internal sealed class Players
 {
-    private const int TableCtrl = 0, TableMask = 8, TableItems = 0x18, MaxBuckets = 1024;
-    private const int S_Avatars = 0x7660, AvatarStride = 0x350, AvatarPose = 0x32C;
+    internal const int TableCtrl = 0, TableMask = 8, TableItems = 0x18, MaxBuckets = 1024;
+    internal const int S_Avatars = 0x7660, AvatarStride = 0x350, AvatarPose = 0x32C;
     private const int S_Identities = 0x76C0, IdentityStride = 0x38, IdentityId = 0x20;
-    private const int T_Peers = 0x6420, PeerStride = 0x310, PeerKey = 0x10, PeerPose = 0x2DC;
+    internal const int T_Peers = 0x6420, PeerStride = 0x310, PeerKey = 0x10, PeerPose = 0x2DC;
     private const int C_PartyTag = 0xE58, C_Members = 0xE60, C_MembersLen = 0xE68, MemberStride = 0xA8, MemberKey = 0x18;
     private const int C_Listed = 0x5346, C_OwnKey = 0x5347;
 

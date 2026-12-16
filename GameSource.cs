@@ -21,7 +21,7 @@ public sealed class GameSource : IDisposable
     // Town scene update; RDX is the town scene object T.
     private const string TownSig = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 89 CE 48 FF 82 20 70 00 00";
     private const long TownIda = 0x1403B58A0;
-    private const int T_Pos = 0x6868, T_Heading = 0x6880, T_Mode = 0x53B0, T_Model = 0x6538, T_Skip = 0x7C80, T_Frame = 0x7020;
+    internal const int T_Pos = 0x6868, T_Heading = 0x6880, T_Mode = 0x53B0, T_Model = 0x6538, T_Skip = 0x7C80, T_Frame = 0x7020;
     // u16 T+0x7C80 == 5: the client skips its town minimap (0x1403A8673).
     private const ushort TownMapSkipped = 5;
     private const int M_Icons = 0x208, M_IconsLen = 0x210, M_Ox = 0x230, M_Base = 0x238, M_Index = 0x240, M_Scale = 0x250, TownIconStride = 0x24;
@@ -37,7 +37,7 @@ public sealed class GameSource : IDisposable
     private const int S_FieldReveal = 0x7248, S_FieldMode = 0x5434, S_DungeonMode = 0x5438;
     // H+0x502C i32: minimap fade, 0..0x80 (PS2 scale). H is embedded at S+0x80; the town object T shares H's layout.
     private const int H_Embed = 0x80, H_Alpha = 0x502C;
-    private const int S_Pos = 0xAE70, S_Heading = 0xAE88, S_Frame = 0xB550;
+    internal const int S_Pos = 0xAE70, S_Heading = 0xAE88, S_Frame = 0xB550;
     private const int D_HasMap = 0x749, D_Floor = 0x74A, D_Room = 0x74B, D_Map = 0x750;
     private const int R_Borrow = 0x10, R_Tex = 0x310, R_TexLen = 0x318, R_Pal = 0x328, R_PalLen = 0x330;
     private const int R_Floors = 0x508, R_FloorCount = 0x510, FloorStride = 0x28;
