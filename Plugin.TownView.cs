@@ -35,6 +35,8 @@ public sealed partial class Plugin
     private const int TownsKept = 2;
     private readonly List<(int Index, TownMap Map, TownMap.FillImage? Fill)> _builtTowns = new();
     private string? _builtIso;
+    private string? _townName;
+    private int _townNameFor = int.MinValue;
 
     // The disc search and the build run on the worker; the render thread only starts it and reads the results.
     private void EnsureTownMap()
@@ -198,7 +200,7 @@ public sealed partial class Plugin
             {
                 var (min, side) = MinimapRect();
                 RenderMiniTown(map, Volatile.Read(ref _townFill), pos, new Vector2(_townDir.X, -_townDir.Y), MiniTownUnits(), _snapped,
-                    _src.OtherPlayers, min, side);
+                    _src.OtherPlayers, min, side, _config.ShowLabel ? TownName() : null);
             }
         }
         Ui.End();
@@ -333,6 +335,17 @@ public sealed partial class Plugin
         var dir = new Vector2(_townDir.X, -_townDir.Y);
         Icons.PlayerArrow(centre, dir, Math.Clamp(_config.ArrowSize, 4f, 30f), false, MathF.Min(1f, alpha + 0.25f), _ctx.Game.Time);
         if (_config.ShowLabel)
-            DrawMapLabel(view, min, "Town Map", alpha);
+            DrawMapLabel(view, min, TownName() ?? "Town Map", alpha);
+    }
+
+    private string? TownName()
+    {
+        var key = _src.TownArea * 8 + _src.TownIndex;
+        if (key != _townNameFor)
+        {
+            _townNameFor = key;
+            _townName = MapCaptions.TownName(_src.TownArea, _src.TownIndex);
+        }
+        return _townName;
     }
 }

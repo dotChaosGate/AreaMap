@@ -332,7 +332,7 @@ public sealed partial class Plugin
 
     // Town corner view: the street image, darker outline, place icons and party arrows; dir is the screen direction.
     private void RenderMiniTown(TownMap? map, TownFill? fill, Vector2 player, Vector2 dir, float viewUnits,
-        List<(Vector2 World, int Glyph)> icons, List<PlayerMark> mates, Vector2 min, float side)
+        List<(Vector2 World, int Glyph)> icons, List<PlayerMark> mates, Vector2 min, float side, string? caption)
     {
         var opacity = Math.Clamp(_config.MinimapOpacity, 0.1f, 1f);
         var alpha = opacity * _miniFade;
@@ -380,7 +380,7 @@ public sealed partial class Plugin
             }
         }
         MiniArrow(centre, dir, MathF.Max(4f, side * 0.05f) * ArrowScale);
-        EndMinimap(min, side);
+        EndMinimap(min, side, caption);
     }
 
     // Town view width of the game's minimap window; sx is the town's texture pixels per 100 world units.
