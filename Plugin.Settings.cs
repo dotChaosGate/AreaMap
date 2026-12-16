@@ -193,6 +193,11 @@ public sealed partial class Plugin
     // Shown only when there is no map to draw; a working map needs no status line.
     private void DrawStatusLine()
     {
+        if (_layout.Status.Length > 0)
+        {
+            Ui.TextColored(Colors.Warn, _layout.Status);
+            return;
+        }
         if (_src.Scene != Scene.None && _src.Slot >= 0)
             return;
         if (_src.CantRead)
