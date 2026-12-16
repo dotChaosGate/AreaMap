@@ -5,7 +5,7 @@ namespace AreaMap;
 /// <summary>Switches the game's own minimap drawing off, one mode at a time, while the corner minimap stands in for it.</summary>
 internal sealed class MinimapPatch : IDisposable
 {
-    // Each site skips only the minimap's draw-list submit (client 0.1.758a). The planners, the mode bytes, alpha, reveal
+    // Each site skips only the minimap's draw-list submit (client 0.1.825a). The planners, the mode bytes, alpha, reveal
     // and the town skip are all built before it, and AreaMap's hooks (field dispatcher, town function) sit upstream.
     // CallTarget: the bytes at the site must be a rel32 call to that signature's match; the call is jumped over instead.
     private sealed record SiteDef(Scene Scene, string Name, string Id, string Signature, int Offset, byte[] Original, byte[] Replacement,
@@ -13,15 +13,15 @@ internal sealed class MinimapPatch : IDisposable
 
     private static readonly SiteDef[] Sites =
     {
-        // 0x141002280 entry: void, single caller 0x140FB7E3C.
+        // 0x140FE20C0 entry: void, single caller 0x14104CCCC.
         new(Scene.Field, "field minimap", "areamap.hide.field",
             "?? 41 57 41 56 41 55 41 54 56 57 53 48 81 EC D8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 50 FE FF FF FF 4D 85 C0 0F 84",
             0, new byte[] { 0x55 }, new byte[] { 0xC3 }),
-        // 0x140FFE620 entry: void, single caller 0x140FB783E.
+        // 0x140FDB840 entry: void, single caller 0x14104C6AE.
         new(Scene.Dungeon, "dungeon minimap", "areamap.hide.dungeon",
             "?? 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? 00 00 48 8D AC 24 80 00 00 00 44 0F 29 BD ?? ?? 00 00 44 0F 29 B5 ?? ?? 00 00 44 0F 29 AD ?? ?? 00 00 44 0F 29 A5 ?? ?? 00 00 44 0F 29 9D ?? ?? 00 00 44 0F 29 95 ?? ?? 00 00 44 0F 29 8D ?? ?? 00 00 44 0F 29 85 ?? ?? 00 00 0F 29 BD ?? ?? 00 00 0F 29 B5 ?? ?? 00 00 48 C7 85 ?? ?? 00 00 FE FF FF FF 4D 85 C0 0F 84 ?? ?? ?? ?? 4C 89 C3 49 89 D6 49 89 CC",
             0, new byte[] { 0x55 }, new byte[] { 0xC3 }),
-        // 0x140FB7B83: call 0x140FB8140 (cell submit) -> jmp +3 onto the nop that follows the call.
+        // 0x14104C9F3: call 0x14104CFF0 (cell submit) -> jmp +3 onto the nop that follows the call.
         new(Scene.Town, "town minimap", "areamap.hide.town",
             "4C 8D 0D ?? ?? ?? ?? 4C 8D 45 D0 4C 89 F9 4C 89 E2 E8 ?? ?? ?? ?? 90",
             17, new byte[] { 0xE8 }, new byte[] { 0xEB, 0x03 }, "areamap.hide.cells",

@@ -11,18 +11,18 @@ public readonly record struct TownIcon(Vector2 Tex, int Glyph);
 /// <summary>A marker the client minimap would draw right now; position in world units.</summary>
 public readonly record struct MapIcon(Vector2 World, IconKind Kind);
 
-/// <summary>Read-only view of the client's minimap state. Offsets are for client 0.1.758a.</summary>
+/// <summary>Read-only view of the client's minimap state. Offsets are for client 0.1.825a.</summary>
 public sealed class GameSource : IDisposable
 {
-    public const string BuildPinned = "0.1.758";
+    public const string BuildPinned = "0.1.825";
     // Field-scene dispatcher entry; RDX is the scene object S for fields and dungeons.
-    private const string DispatcherSig = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 FF 82 78 B2 00 00";
-    private const long DispatcherIda = 0x1403C30B0;
+    private const string DispatcherSig = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 FF 82 50 B5 00 00";
+    private const long DispatcherIda = 0x1402614A0;
     // Town scene update; RDX is the town scene object T.
-    private const string TownSig = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 89 CE 48 FF 82 A0 6D 00 00";
-    private const long TownIda = 0x140247CA0;
-    private const int T_Pos = 0x65E8, T_Heading = 0x6600, T_Mode = 0x52F0, T_Model = 0x62B8, T_Skip = 0x7A00, T_Frame = 0x6DA0;
-    // u16 T+0x7A00 == 5: the client skips its town minimap (0x14023C067).
+    private const string TownSig = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 89 CE 48 FF 82 20 70 00 00";
+    private const long TownIda = 0x1403B58A0;
+    private const int T_Pos = 0x6868, T_Heading = 0x6880, T_Mode = 0x53B0, T_Model = 0x6538, T_Skip = 0x7C80, T_Frame = 0x7020;
+    // u16 T+0x7C80 == 5: the client skips its town minimap (0x1403A8673).
     private const ushort TownMapSkipped = 5;
     private const int M_Icons = 0x208, M_IconsLen = 0x210, M_Ox = 0x230, M_Base = 0x238, M_Index = 0x240, M_Scale = 0x250, TownIconStride = 0x24;
     // ICONPOS +0x18/+0x1C: the icon's glyph cell in the parchment texture, column 231, 24 px rows.
@@ -33,21 +33,21 @@ public sealed class GameSource : IDisposable
     private const double SceneHold = 0.5;
     private static readonly int[] ArmSlots = { 1, 2, 3, 0 };
 
-    private const int S_Tag = 0x70, S_Dungeon = 0x78, S_RevealFlag = 0x51C8, S_Field = 0x6EA0;
-    private const int S_FieldReveal = 0x7078, S_FieldMode = 0x5374, S_DungeonMode = 0x5378;
-    // H+0x4F70 i32: minimap fade, 0..0x80 (PS2 scale). H is embedded at S+0x80; the town object T shares H's layout.
-    private const int H_Embed = 0x80, H_Alpha = 0x4F70;
-    private const int S_Pos = 0xAC60, S_Heading = 0xAC78, S_Frame = 0xB278;
+    private const int S_Tag = 0x70, S_Dungeon = 0x78, S_RevealFlag = 0x5288, S_Field = 0x7070;
+    private const int S_FieldReveal = 0x7248, S_FieldMode = 0x5434, S_DungeonMode = 0x5438;
+    // H+0x502C i32: minimap fade, 0..0x80 (PS2 scale). H is embedded at S+0x80; the town object T shares H's layout.
+    private const int H_Embed = 0x80, H_Alpha = 0x502C;
+    private const int S_Pos = 0xAE70, S_Heading = 0xAE88, S_Frame = 0xB550;
     private const int D_HasMap = 0x749, D_Floor = 0x74A, D_Room = 0x74B, D_Map = 0x750;
     private const int R_Borrow = 0x10, R_Tex = 0x310, R_TexLen = 0x318, R_Pal = 0x328, R_PalLen = 0x330;
     private const int R_Floors = 0x508, R_FloorCount = 0x510, FloorStride = 0x28;
     private const int F_Tex = 0x168, F_TexLen = 0x170, F_Pal = 0x180, F_PalLen = 0x188;
     public const int DungeonCells = 200, FieldCells = 80;
     private const int S_HudTag = 0x80, S_InvTag = 0x2BB0, S_InvPtr = 0x2BD0, S_InvLen = 0x2BD8, InvStride = 0xA0;
-    private const int S_Objects = 0x6CD8, S_ObjectsLen = 0x6CE0, ObjectStride = 0x88;
-    private const int S_Entities = 0xA770, S_EntitiesLen = 0xA778, EntityStride = 0xB58;
-    private const int S_IconRoot = 0xB258, S_IconHeight = 0xB260, S_IconLen = 0xB268;
-    private const int S_Spring = 0x8360, S_SpringPos = 0x8590, S_SpringReady = 0x8635;
+    private const int S_Objects = 0x6E08, S_ObjectsLen = 0x6E10, ObjectStride = 0x88;
+    private const int S_Entities = 0xA980, S_EntitiesLen = 0xA988, EntityStride = 0xB58;
+    private const int S_IconRoot = 0xB498, S_IconHeight = 0xB4A0, S_IconLen = 0xB4A8;
+    private const int S_Spring = 0x8570, S_SpringPos = 0x87A0, S_SpringReady = 0x8845;
     private const int D_TracerGate = 0x72F, D_Layout = 0x760, L_Style = 0x35;
     private const int R_Stairs = 0x520, R_StairsLen = 0x528, StairFloorStride = 0x30, StairStride = 0x14;
     private const int F_LandmarkX = 0x1B0, F_LandmarkY = 0x1B4;
@@ -90,6 +90,8 @@ public sealed class GameSource : IDisposable
     public nint S { get; private set; }
     public nint T { get; private set; }
     public int TownIndex { get; private set; } = -1;
+    /// <summary>Town area word, client town number + 1 (1..6).</summary>
+    public int TownArea { get; private set; }
     public uint TownMode { get; private set; }
     /// <summary>Counts area entries: a new scene struct, or its frame counter starting over.</summary>
     public int AreaEntries { get; private set; }
@@ -116,11 +118,11 @@ public sealed class GameSource : IDisposable
     public uint DungeonMode { get; private set; }
     /// <summary>The game's minimap fade, 0..1.</summary>
     public float MinimapAlpha { get; private set; } = 1f;
-    // Bit per failed condition of the client's minimap-toggle gate (0x140368B60); 0 = the toggle works.
+    // Bit per failed condition of the client's minimap-toggle gate (0x1402D0F60); 0 = the toggle works.
     public int ToggleGate { get; private set; }
-    // u16 H+0x50FA: 1 opening, 2 open, 3 closing, 0 none; u8 H+0x2C50 is 9 for the whole menu. Death also sets 0x50FA = 1, not 0x2C50 = 9.
+    // u16 H+0x51BA: 1 opening, 2 open, 3 closing, 0 none; u8 H+0x2C50 is 9 for the whole menu. Death also sets 0x51BA = 1, not 0x2C50 = 9.
     public bool GameMenuOpen { get; private set; }
-    private const int H_MenuState = 0x50FA, H_Action = 0x2C50;
+    private const int H_MenuState = 0x51BA, H_Action = 0x2C50;
 
     // Pages switch by closing the menu (3, then 0 for about two frames) and opening the next; some pages set 0x2C50 to 7
     // while open, so action 9 is only needed to start hiding.
@@ -166,13 +168,13 @@ public sealed class GameSource : IDisposable
     private int ReadToggleGate(nint h)
     {
         var bits = 0;
-        if (!_mem.Read<byte>(h + 0x5149, out var a) || a != 0) bits |= 1;
-        if (!_mem.Read<byte>(h + 0x5134, out var b) || b != 0) bits |= 2;
+        if (!_mem.Read<byte>(h + 0x5209, out var a) || a != 0) bits |= 1;
+        if (!_mem.Read<byte>(h + 0x51F4, out var b) || b != 0) bits |= 2;
         if (!_mem.Read<uint>(h + 0x518, out var c) || c != 2) bits |= 4;
         if (!_mem.Read<long>(h + 0x1810, out var d) || d != -1) bits |= 8;
         if (!_mem.Read<uint>(h + 0x1D0, out var e) || (e != 2 && (!_mem.Read<byte>(h + 0x512, out var f) || f == 3))) bits |= 16;
-        if (!_mem.Read<byte>(h + 0x4EC0, out var g) || g != 0) bits |= 32;
-        if (!_mem.Read<uint>(h + 0x3440, out var i) || i != 0) bits |= 64;
+        if (!_mem.Read<byte>(h + 0x4F7C, out var g) || g != 0) bits |= 32;
+        if (!_mem.Read<uint>(h + 0x34E8, out var i) || i != 0) bits |= 64;
         return bits;
     }
 
@@ -502,6 +504,7 @@ public sealed class GameSource : IDisposable
         }
         Scene = Scene.Town;
         TownIndex = index;
+        TownArea = skip;
         TownScale = scale;
         Pos = new Vector4(pos, 1f);
         Heading = _mem.Read<float>(t + T_Heading, out var h) && float.IsFinite(h) ? h : 0f;
@@ -858,7 +861,8 @@ public sealed class GameSource : IDisposable
             {
                 if (!_table.Read(i, 0, o))
                     break;
-                if (BitConverter.ToUInt16(o, 0x70) == 5)
+                // Same skips as the client's field portal list (0x1401F63B8).
+                if ((o[0x38] & 1) == 0 && o[0x39] > 0xFD || BitConverter.ToUInt16(o, 0x70) == 5)
                     continue;
                 Icons.Add(new MapIcon(new Vector2(BitConverter.ToSingle(o, 0x48), BitConverter.ToSingle(o, 0x4C)), IconKind.Portal));
             }

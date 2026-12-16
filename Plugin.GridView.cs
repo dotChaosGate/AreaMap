@@ -74,7 +74,7 @@ public sealed partial class Plugin
             {
                 var (min, side) = MinimapRect();
                 RenderMiniGrid(_dungeonMesh, null, player, HeadingDir(_src.Heading), _config.MinimapDungeonCells, false, _src.Icons, _src.OtherPlayers,
-                    min, side, _ctx.Game.Time, null);
+                    min, side, _ctx.Game.Time, _config.ShowLabel ? label : null);
             }
         }
         Ui.End();
@@ -156,15 +156,13 @@ public sealed partial class Plugin
         Ui.End();
     }
 
-    // Style 8/9 is the surface floor in front of a dungeon (Spring in place of the UP stairs), not a basement.
     private string FloorLabel()
     {
-        var surface = (_src.FloorStyle & 0xFE) == 8;
-        var key = _src.Floor * 2 + (surface ? 1 : 0);
+        var key = _src.Floor * 2 + ((_src.FloorStyle & 0xFE) == 8 ? 1 : 0);
         if (key != _floorLabelFor)
         {
             _floorLabelFor = key;
-            _floorLabel = surface ? $"~{_src.Floor + 1}F~" : $"~B{_src.Floor + 1}F~";
+            _floorLabel = MapCaptions.Floor(_src.Floor, _src.FloorStyle);
         }
         return _floorLabel;
     }

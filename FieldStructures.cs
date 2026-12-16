@@ -9,7 +9,7 @@ public readonly record struct ShapeRect(byte X0, byte Y0, byte X1, byte Y1, byte
 /// <summary>Reads the field minimap's structure records (F+0x100 set A, F+0x118 set B) and turns their atlas cells into silhouettes.</summary>
 public static class FieldStructures
 {
-    // Record layout from the field planner 0x140FB8670.
+    // Record layout from the field planner 0x140FDF280.
     public const int RecordSize = 0x34;
     private const int R_Some = 0x00, R_U = 0x04, R_V = 0x08, R_W = 0x0C, R_H = 0x10, R_AnchorX = 0x14, R_AnchorY = 0x18, R_Kind = 0x1C;
     private const int R_CellX = 0x24, R_CellY = 0x28;
